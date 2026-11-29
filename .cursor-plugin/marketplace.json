@@ -1,0 +1,77 @@
+{
+  "name": "webz-io",
+  "owner": {
+    "name": "Webz.io",
+    "email": "support@webz.io"
+  },
+  "metadata": {
+    "description": "Webz.io MCP plugins: one for every Webz.io product, and webz-io for all of them in one connection."
+  },
+  "plugins": [
+    {
+      "name": "webz-io",
+      "source": ".",
+      "description": "Webz.io Dark Web exposure monitoring and threat intelligence answers, and Open Web search of news, blogs and forums, with your Webz.io account."
+    },
+    {
+      "name": "webz-io-breaches",
+      "source": "plugins/webz-io-breaches",
+      "description": "Exposure monitoring for your domains in data breaches and infostealer logs. With your Webz.io account."
+    },
+    {
+      "name": "webz-io-cookies",
+      "source": "plugins/webz-io-cookies",
+      "description": "Session cookies of your domains stolen by infostealer malware, so the sessions can be revoked. With your Webz.io account."
+    },
+    {
+      "name": "webz-io-nhi",
+      "source": "plugins/webz-io-nhi",
+      "description": "API keys, tokens and other machine secrets of your domains stolen by infostealer malware, so they can be rotated. With your Webz.io account."
+    },
+    {
+      "name": "webz-io-dark-web-answers",
+      "source": "plugins/webz-io-dark-web-answers",
+      "description": "A direct answer to a threat intelligence question, with citations from dark web content. With your Webz.io account."
+    },
+    {
+      "name": "webz-io-news",
+      "source": "plugins/webz-io-news",
+      "description": "Search news articles from around the world. With your Webz.io account."
+    },
+    {
+      "name": "webz-io-blogs",
+      "source": "plugins/webz-io-blogs",
+      "description": "Search blog posts. With your Webz.io account."
+    },
+    {
+      "name": "webz-io-forums",
+      "source": "plugins/webz-io-forums",
+      "description": "Search forum and discussion posts. With your Webz.io account."
+    },
+    {
+      "name": "webz-io-news-segmentation",
+      "source": "plugins/webz-io-news-segmentation",
+      "description": "Count and compare news mentions by person, organization and other fields. With your Webz.io account."
+    },
+    {
+      "name": "webz-io-blogs-segmentation",
+      "source": "plugins/webz-io-blogs-segmentation",
+      "description": "Count blog coverage by source, author, organization and other fields. With your Webz.io account."
+    },
+    {
+      "name": "webz-io-forums-segmentation",
+      "source": "plugins/webz-io-forums-segmentation",
+      "description": "Count forum activity by forum, board, author and other fields. With your Webz.io account."
+    },
+    {
+      "name": "webz-io-news-answers",
+      "source": "plugins/webz-io-news-answers",
+      "description": "A written answer to one free-text question, cited from news. With your Webz.io account."
+    },
+    {
+      "name": "webz-io-news-search",
+      "source": "plugins/webz-io-news-search",
+      "description": "Search global news in natural language. With your Webz.io account."
+    }
+  ]
+}

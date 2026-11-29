@@ -1,0 +1,20 @@
+{
+  "name": "webz-io-news-search",
+  "displayName": "Webz.io News Search",
+  "version": "1.2.0",
+  "description": "Search global news in natural language. With your Webz.io account.",
+  "author": {
+    "name": "Webz.io",
+    "url": "https://webz.io"
+  },
+  "homepage": "https://mcp.webz.io",
+  "repository": "https://github.com/Webhose/webz-mcp-plugin",
+  "license": "MIT",
+  "keywords": [
+    "news",
+    "semantic search",
+    "current events"
+  ],
+  "logo": "assets/logo.png",
+  "mcpServers": "./mcp.json"
+}

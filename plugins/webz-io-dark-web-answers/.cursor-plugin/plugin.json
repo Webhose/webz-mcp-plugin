@@ -1,0 +1,21 @@
+{
+  "name": "webz-io-dark-web-answers",
+  "displayName": "Webz.io Dark Web Answers",
+  "version": "1.2.0",
+  "description": "A direct answer to a threat intelligence question, with citations from dark web content. With your Webz.io account.",
+  "author": {
+    "name": "Webz.io",
+    "url": "https://webz.io"
+  },
+  "homepage": "https://mcp.webz.io",
+  "repository": "https://github.com/Webhose/webz-mcp-plugin",
+  "license": "MIT",
+  "keywords": [
+    "threat intelligence",
+    "dark web",
+    "ransomware",
+    "security"
+  ],
+  "logo": "assets/logo.png",
+  "mcpServers": "./mcp.json"
+}
