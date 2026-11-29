@@ -1,0 +1,20 @@
+{
+  "name": "webz-io-news-segmentation",
+  "displayName": "Webz.io News Segmentation",
+  "version": "1.2.0",
+  "description": "Count and compare news mentions by person, organization and other fields. With your Webz.io account.",
+  "author": {
+    "name": "Webz.io",
+    "url": "https://webz.io"
+  },
+  "homepage": "https://mcp.webz.io",
+  "repository": "https://github.com/Webhose/webz-mcp-plugin",
+  "license": "MIT",
+  "keywords": [
+    "news",
+    "analytics",
+    "media monitoring"
+  ],
+  "logo": "assets/logo.png",
+  "mcpServers": "./mcp.json"
+}

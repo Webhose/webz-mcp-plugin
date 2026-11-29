@@ -1,0 +1,22 @@
+{
+  "name": "webz-io-breaches",
+  "displayName": "Webz.io Breaches",
+  "version": "1.2.0",
+  "description": "Exposure monitoring for your domains in data breaches and infostealer logs. With your Webz.io account.",
+  "author": {
+    "name": "Webz.io",
+    "url": "https://webz.io"
+  },
+  "homepage": "https://mcp.webz.io",
+  "repository": "https://github.com/Webhose/webz-mcp-plugin",
+  "license": "MIT",
+  "keywords": [
+    "data breaches",
+    "infostealer",
+    "credentials",
+    "exposure monitoring",
+    "security"
+  ],
+  "logo": "assets/logo.png",
+  "mcpServers": "./mcp.json"
+}

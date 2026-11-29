@@ -1,0 +1,21 @@
+{
+  "name": "webz-io-cookies",
+  "displayName": "Webz.io Cookies",
+  "version": "1.2.0",
+  "description": "Session cookies of your domains stolen by infostealer malware, so the sessions can be revoked. With your Webz.io account.",
+  "author": {
+    "name": "Webz.io",
+    "url": "https://webz.io"
+  },
+  "homepage": "https://mcp.webz.io",
+  "repository": "https://github.com/Webhose/webz-mcp-plugin",
+  "license": "MIT",
+  "keywords": [
+    "session cookies",
+    "infostealer",
+    "account takeover",
+    "security"
+  ],
+  "logo": "assets/logo.png",
+  "mcpServers": "./mcp.json"
+}
