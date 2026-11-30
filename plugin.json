@@ -37,9 +37,9 @@
         "test_cases": {
           "positive": [
             {
-              "description": "Natural-language exposure check for the test account's authorized domain",
+              "description": "Exposure check for the test account's authorized domain",
               "prompt": "Is webz-mock-domain.com exposed in infostealer logs in the last 30 days?",
-              "tools_triggered": "ask_breaches",
+              "tools_triggered": "search_breaches",
               "expected_behavior": "Summarizes how many accounts of the domain appear in infostealer logs in the period, with example accounts and the sources, and suggests resetting them."
             },
             {
