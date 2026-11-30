@@ -1,0 +1,26 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.webz/dark-web-answers",
+  "title": "Webz.io Dark Web Answers",
+  "description": "Direct answers to threat intelligence questions, with citations from dark web content.",
+  "repository": {
+    "url": "https://github.com/Webhose/webz-mcp-plugin",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "websiteUrl": "https://mcp.webz.io",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.webz.io/dark-web-answers/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Bearer YOUR_WEBZ_TOKEN - your Webz.io API token. Clients with OAuth support can omit it and sign in interactively.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.webz/webz",
+  "title": "Webz.io",
+  "description": "Dark Web and Open Web in one connector, with one sign-in.",
+  "repository": {
+    "url": "https://github.com/Webhose/webz-mcp-plugin",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "websiteUrl": "https://mcp.webz.io",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.webz.io/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Bearer YOUR_WEBZ_TOKEN - your Webz.io API token. Clients with OAuth support can omit it and sign in interactively.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
