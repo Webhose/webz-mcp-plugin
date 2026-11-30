@@ -1,0 +1,26 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.webz/cookies",
+  "title": "Webz.io Cookies",
+  "description": "Session cookies of your domains stolen by infostealer malware, so the sessions can be revoked.",
+  "repository": {
+    "url": "https://github.com/Webhose/webz-mcp-plugin",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "websiteUrl": "https://mcp.webz.io",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.webz.io/cookies/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Bearer YOUR_WEBZ_TOKEN - your Webz.io API token. Clients with OAuth support can omit it and sign in interactively.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
