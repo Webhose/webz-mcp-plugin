@@ -29,6 +29,41 @@ arguments and how to cite the results. Cursor and Claude Code load them with the
 `skills/` is a copy of the [Webhose/skills](https://github.com/Webhose/skills) release named in `SKILLS_VERSION`. To
 change a skill, change it in that repository. `scripts/sync-skills.sh vX.Y.Z` pins a new release here.
 
+## Registry and Glama listings
+
+Every server is published to the official MCP Registry as `io.webz/<name>`. The records and the publish steps are in
+[`mcp-registry/`](mcp-registry/PUBLISHING.md).
+
+[Glama](https://glama.ai) imports those records, one connector per server, and follows each record's URL:
+
+| Glama listing | Endpoint |
+| --- | --- |
+| [Webz.io](https://glama.ai/mcp/connectors/io.webz/webz) | `https://mcp.webz.io/mcp` |
+| [Breaches](https://glama.ai/mcp/connectors/io.webz/breaches) | `https://mcp.webz.io/breaches/mcp` |
+| [Cookies](https://glama.ai/mcp/connectors/io.webz/cookies) | `https://mcp.webz.io/cookies/mcp` |
+| [NHI](https://glama.ai/mcp/connectors/io.webz/nhi) | `https://mcp.webz.io/nhi/mcp` |
+| [Dark Web Answers](https://glama.ai/mcp/connectors/io.webz/dark-web-answers) | `https://mcp.webz.io/dark-web-answers/mcp` |
+| [News Search](https://glama.ai/mcp/connectors/io.webz/news-search) | `https://mcp.webz.io/news-search/mcp` |
+| [News](https://glama.ai/mcp/connectors/io.webz/news) | `https://mcp.webz.io/news/mcp` |
+| [Blogs](https://glama.ai/mcp/connectors/io.webz/blogs) | `https://mcp.webz.io/blogs/mcp` |
+| [Forums](https://glama.ai/mcp/connectors/io.webz/forums) | `https://mcp.webz.io/forums/mcp` |
+| [News segmentation](https://glama.ai/mcp/connectors/io.webz/seg-news) | `https://mcp.webz.io/news-segmentation/mcp` |
+| [Blogs segmentation](https://glama.ai/mcp/connectors/io.webz/seg-blogs) | `https://mcp.webz.io/blogs-segmentation/mcp` |
+| [Forums segmentation](https://glama.ai/mcp/connectors/io.webz/seg-forums) | `https://mcp.webz.io/forums-segmentation/mcp` |
+| [News Answers](https://glama.ai/mcp/connectors/io.webz/news-answers) | `https://mcp.webz.io/news-answers/mcp` |
+
+Maintaining a listing, in its Admin tab on Glama:
+
+- **Ownership**: Glama reads `<endpoint>/.well-known/glama.json`. `mcp.webz.io` serves it for every endpoint, so
+  **Check endpoint file** is enough. A changed endpoint needs the check again.
+- **Health**: the endpoints require sign-in, so each listing needs a Webz.io API token under **Test profile**. Without
+  it the listing shows Unhealthy and lists no tools.
+- **Publisher**: operator Webz.io, `https://webz.io/`, first-party, the privacy policy below, and the product's page
+  on [docs.webz.io](https://docs.webz.io/docs/webz/mcp) as documentation. Glama cleared these fields when the
+  endpoints moved to `mcp.webz.io`.
+
+A new server appears on Glama after its registry record is published; it then needs the three steps above.
+
 ## Privacy and support
 
 [Privacy policy](https://webz.io/privacy/) · [Terms of service](https://webz.io/tos/) · support@webz.io
