@@ -1,0 +1,11 @@
+{
+  "author": "Webz.io",
+  "authorUrl": "https://webz.io/",
+  "cloudEndpoint": "https://mcp.webz.io/mcp",
+  "description": "One connection with the tools of Breaches, Cookies, NHI, Dark Web Answers, News, Blogs, Forums, News Segmentation, Blogs Segmentation, Forums Segmentation, News Answers, and News Search. Use it when a task spans Dark Web and Open Web, or for a single sign-in.",
+  "homepage": "https://mcp.webz.io",
+  "identifier": "webz-io",
+  "name": "Webz.io",
+  "tags": ["breaches", "threat-intelligence", "news", "blogs", "forums", "search"],
+  "version": "1.0.0"
+}
