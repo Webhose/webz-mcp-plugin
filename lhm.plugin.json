@@ -6,6 +6,1392 @@
   "homepage": "https://mcp.webz.io",
   "identifier": "webz-io",
   "name": "Webz.io",
-  "tags": ["breaches", "threat-intelligence", "news", "blogs", "forums", "search"],
+  "tags": [
+    "breaches",
+    "threat-intelligence",
+    "news",
+    "blogs",
+    "forums",
+    "search"
+  ],
+  "tools": [
+    {
+      "name": "get_domain_exposure",
+      "title": "Domain exposure summary",
+      "description": "Exposure summary for one domain, without records. summary counts the same records search_breaches would\nreturn, up to today: total, infostealer vs data breach, unique accounts, infected devices, first and last\nseen, per month, top login domains and breaches, staff vs customer, and on contract accounts top malware\nfamilies and countries. report, when status is REPORT_READY, adds breakdowns for the 12 full months\nbefore the current one; while GENERATING_REPORT, partialReport covers monthsReady of monthsTotal months.\nAnswer from summary, and add report details when present; if they disagree, go by summary. indexing:\ntrue means the domain was just added and the counts may still grow: say so. Use it first for whether,\nhow much or since when a domain is exposed. Costs 1 search credit; pay-as-you-go accounts pay only the\nper-call fee. For an email or exact dates, use search_breaches. Offer search_breaches only when the user\nwants to see the accounts themselves. Do not offer monitoring or alerts.\n",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string",
+            "description": "The domain, e.g. acme.com."
+          }
+        },
+        "required": [
+          "domain"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Domain exposure summary",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "search_breaches",
+      "title": "Search breach records",
+      "description": "Search data breaches and infostealer logs for the exposed accounts of one domain or email. Use it when the\nuser wants to see the accounts themselves; for whether or how much a domain is exposed,\nget_domain_exposure answers without paying for records. Choose the filters from the user's words. Costs 1\nsearch credit per call, empty results included; pay-as-you-go accounts instead pay per call plus per\nrecord returned, and the result shows cost and balance instead of requestsLeft. Allows about 1 call per\nsecond, so prefer one well-targeted call.\nSet exactly one of domain, email_domain, login_domain or email; domains the account is not authorized for\nare refused. Without dates the last 365 days are searched, which is the limit. Filter by collection date\n(crawled_*) or by breach date (breach_*), not both in one call.\nReturns records, totalResults, requestsLeft and next (pass it to next_page for more). Passwords may be\nmasked, depending on the account's permissions.\nList every record shown (account, login site, breach or log, dates) with the totals, instead of only a count. Do not offer monitoring or alerts.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string",
+            "description": "Accounts whose email address or login site is at this domain. Use when the user names a domain without saying whose accounts. A root domain includes its subdomains."
+          },
+          "email_domain": {
+            "type": "string",
+            "description": "Accounts whose email address is at this domain: the organization's own staff."
+          },
+          "login_domain": {
+            "type": "string",
+            "description": "Accounts that log in to this domain: its customers and users, e.g. vpn.acme.com."
+          },
+          "email": {
+            "type": "string",
+            "description": "One full email address."
+          },
+          "data_type": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "infostealer",
+                "data_breach"
+              ]
+            },
+            "description": "Source kind. infostealer: credentials stolen by malware from infected devices. data_breach: breaches, dumps and combo lists. Omit for both."
+          },
+          "sub_type": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "stealer_logs",
+                "stealers_combo_list",
+                "data_breach_combo_list",
+                "database_dump"
+              ]
+            },
+            "description": "Narrower source kind. Omit unless the user names one."
+          },
+          "has_password": {
+            "type": "boolean",
+            "description": "true: only records with a password. false: only records without."
+          },
+          "password_type": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Password formats to keep, e.g. plaintext."
+          },
+          "is_premium": {
+            "type": "boolean",
+            "description": "true: only records from premium sources."
+          },
+          "service_category": {
+            "type": "string",
+            "description": "Kind of service the login belongs to, e.g. VPN."
+          },
+          "service_name": {
+            "type": "string",
+            "description": "Product the login belongs to, e.g. Fortinet."
+          },
+          "breach_uuid": {
+            "type": "string",
+            "description": "Restrict to one breach: the uuid returned by find_breach."
+          },
+          "breach_name": {
+            "type": "string",
+            "description": "Words from the breach name; all must match."
+          },
+          "login_url": {
+            "type": "string",
+            "description": "Text to match in the login URL, e.g. portal.acme.com."
+          },
+          "crawled_from": {
+            "type": "string",
+            "description": "Collected on or after this date, yyyy-MM-dd. Use for \"new leaks\" or \"last 30 days\"."
+          },
+          "crawled_to": {
+            "type": "string",
+            "description": "Collected on or before this date, yyyy-MM-dd."
+          },
+          "breach_from": {
+            "type": "string",
+            "description": "Breach happened, or device was infected, on or after this date, yyyy-MM-dd."
+          },
+          "breach_to": {
+            "type": "string",
+            "description": "Breach happened, or device was infected, on or before this date, yyyy-MM-dd."
+          },
+          "sort_by": {
+            "type": "string",
+            "enum": [
+              "crawled",
+              "breached"
+            ],
+            "description": "Date to sort by. Default crawled (collection date)."
+          },
+          "order_by": {
+            "type": "string",
+            "enum": [
+              "asc",
+              "desc"
+            ],
+            "description": "asc: oldest first (default). desc: newest first; use it when the user asks for the latest."
+          },
+          "max_records": {
+            "type": "integer",
+            "description": "Records to return, 1-100. Default 25. Pay-as-you-go accounts pay for each record returned, so ask only for as many as the user needs."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Search breach records",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "next_page",
+      "title": "Next page of breach records",
+      "description": "Get the next page of a search_breaches result. Call it only when the user needs more\nrecords and moreResultsAvailable is above 0; each call is charged like a search_breaches call. Present the new records the\nsame way as the page before them.\n",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "next": {
+            "type": "string",
+            "description": "The next value of the previous result, exactly as returned."
+          },
+          "max_records": {
+            "type": "integer",
+            "description": "Records to return, 1-100. Default: as many as the previous page. Pay-as-you-go accounts pay for each record returned."
+          }
+        },
+        "required": [
+          "next"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Next page of breach records",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "find_breach",
+      "title": "Find a breach in the catalog",
+      "description": "Look up breaches in the Webz.io breach catalog by name (\"linkedin\", \"adobe\"), or list them newest first.\nUse it to browse known breaches or to get a breach's uuid for search_breaches. Returns each breach's uuid,\ndate, record count and compromised asset types. Costs 1 search credit.\n",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Words from the breach name. Omit to list all breaches."
+          },
+          "page": {
+            "type": "integer",
+            "description": "Page number from 0. Default 0."
+          },
+          "size": {
+            "type": "integer",
+            "description": "Breaches per page, 1-100. Default 20."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Find a breach in the catalog",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "search_cookies",
+      "title": "Search stolen session cookies",
+      "description": "Find browser cookies of a monitored domain that infostealer malware stole from infected devices: live\nsessions an attacker can replay to sign in without a password. Use it to see which sessions of the\norganization's sites or staff are exposed, so they can be revoked. Costs 1 cookie search credit per call,\nempty results included; pay-as-you-go accounts instead pay per call plus per record returned, and the\nresult shows cost and balance instead of requestsLeft.\nReturns records (cookie name, type, expiry, the site it belongs to, the infected device and the staff\nemails found on it), totalResults, moreResultsAvailable, requestsLeft and next. Cookie values are masked\nunless the account may view passwords. domainStatus \"pending\" means the domain was just added to\nmonitoring and the result may be incomplete: tell the user to ask again later. List every record shown\n(site, cookie type, expiry, device, staff emails on it) with the totals, instead of only a count. Do not\noffer monitoring or alerts.\n",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string",
+            "description": "The monitored domain, e.g. acme.com. One per call."
+          },
+          "cookie_type": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "auth",
+                "session",
+                "refresh",
+                "unclassified"
+              ]
+            },
+            "description": "Kinds of cookie to keep. auth and session cookies sign a user in; refresh cookies renew a session."
+          },
+          "service_host": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Exact hosts the cookie was set for, e.g. login.acme.com."
+          },
+          "browser": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Browsers the cookie was taken from, e.g. chrome, firefox, edge."
+          },
+          "expiration_status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "expired"
+            ],
+            "description": "active: cookies that have not expired yet, the ones still usable. expired: only expired ones. Omit for both."
+          },
+          "crawled_from": {
+            "type": "string",
+            "description": "Collected on or after this date, yyyy-MM-dd."
+          },
+          "crawled_to": {
+            "type": "string",
+            "description": "Collected on or before this date, yyyy-MM-dd."
+          },
+          "breach_from": {
+            "type": "string",
+            "description": "Stolen from the device on or after this date, yyyy-MM-dd."
+          },
+          "breach_to": {
+            "type": "string",
+            "description": "Stolen from the device on or before this date, yyyy-MM-dd."
+          },
+          "sort_by": {
+            "type": "string",
+            "enum": [
+              "crawled",
+              "breached"
+            ],
+            "description": "Date to sort by. Default crawled (collection date)."
+          },
+          "order_by": {
+            "type": "string",
+            "enum": [
+              "asc",
+              "desc"
+            ],
+            "description": "asc: oldest first (default). desc: newest first; use it when the user asks for the latest."
+          },
+          "next": {
+            "type": "string",
+            "description": "For the following page: the next value of the previous result, exactly as returned. The filters of that first call still apply."
+          },
+          "max_records": {
+            "type": "integer",
+            "description": "Records to return, 1-100. Default 25. Pay-as-you-go accounts pay for each record returned, so ask only for as many as the user needs."
+          }
+        },
+        "required": [
+          "domain"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Search stolen session cookies",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "search_nhi",
+      "title": "Search exposed API keys and tokens",
+      "description": "Find non-human identities of a monitored domain that infostealer malware stole from infected devices: API\nkeys, access tokens and other machine secrets. Use it to see which secrets of the organization are\nexposed, so they can be rotated. Costs 1 NHI search credit per call, empty results included; pay-as-you-go\naccounts instead pay per call plus per record returned, and the result shows cost and balance instead of\nrequestsLeft.\nReturns records (secret type, the service it belongs to, severity_level high / medium / low, whether the\nissuer confirmed it still works, what the issuer reported about it, the infected device and the staff\nemails found on it), totalResults, moreResultsAvailable, requestsLeft and next. The secret itself is\nmasked unless the account may view passwords. domainStatus \"pending\" means the domain was just added to\nmonitoring and the result may be incomplete: tell the user to ask again later. List every record shown\n(secret type, service, severity_level, verification) with the totals, instead of only a count. Do not\noffer monitoring or alerts.\n",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string",
+            "description": "The monitored domain, e.g. acme.com. One per call."
+          },
+          "token_type": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Kinds of secret to keep, e.g. ApiKey, OauthPAT, AWS_KEY. Letter case is ignored."
+          },
+          "service_type": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Services the secret belongs to, e.g. aws, github."
+          },
+          "verification_status": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "verified",
+                "unverified",
+                "unknown"
+              ]
+            },
+            "description": "verified: the issuer confirmed the secret works. unverified: it did not. unknown: the check failed. Omit for all."
+          },
+          "crawled_from": {
+            "type": "string",
+            "description": "Collected on or after this date, yyyy-MM-dd."
+          },
+          "crawled_to": {
+            "type": "string",
+            "description": "Collected on or before this date, yyyy-MM-dd."
+          },
+          "breach_from": {
+            "type": "string",
+            "description": "Stolen from the device on or after this date, yyyy-MM-dd."
+          },
+          "breach_to": {
+            "type": "string",
+            "description": "Stolen from the device on or before this date, yyyy-MM-dd."
+          },
+          "sort_by": {
+            "type": "string",
+            "enum": [
+              "crawled",
+              "breached"
+            ],
+            "description": "Date to sort by. Default breached (the date it was stolen from the device)."
+          },
+          "order_by": {
+            "type": "string",
+            "enum": [
+              "asc",
+              "desc"
+            ],
+            "description": "asc: oldest first (default). desc: newest first; use it when the user asks for the latest."
+          },
+          "next": {
+            "type": "string",
+            "description": "For the following page: the next value of the previous result, exactly as returned. The filters of that first call still apply."
+          },
+          "max_records": {
+            "type": "integer",
+            "description": "Records to return, 1-100. Default 25. Pay-as-you-go accounts pay for each record returned, so ask only for as many as the user needs."
+          }
+        },
+        "required": [
+          "domain"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Search exposed API keys and tokens",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "ask_dark_web",
+      "title": "Ask about dark web threats",
+      "description": "Answer a threat intelligence question in plain language from Webz.io dark web content: Tor sites, hacking\nforums, marketplaces and chat platforms such as Telegram and Discord. Use it for ransomware groups and\ntheir victims, vulnerabilities being exploited, access or data offered for sale, threat actors, malware, or\nwhether a company or brand is being discussed (\"which ransomware groups are targeting healthcare\norganizations\", \"what corporate access are initial access brokers advertising\"). The time window, sources\nand language are read from the question. It does not search breached records: for the exposed accounts,\ncookies or API keys of a domain use search_breaches, search_cookies or search_nhi.\nAn answer usually takes under two minutes and costs 1 Dark Web Answers credit, so ask once per question.\nReturns answer.text, where [S1] cites the source S1, ending with a References table of every source. Relay\nanswer.text as written, every citation and the whole References table included, instead of shortening it:\nkeep its Explanation and Quote columns. Remind the user that answers are AI-generated and the sources\nshould be checked. This tool cannot monitor or send alerts.\nanswer.insufficient_evidence true means the sources do not support a confident answer: suggest a wider\nperiod or a rephrased question. Personal data and other sensitive details are masked, and source URLs\nare not returned.\n",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "description": "The user's question in plain language, as asked."
+          },
+          "lookback_days": {
+            "type": "integer",
+            "description": "How far back to search, 1-730 days. Leave it out: a period named in the question is applied anyway, and without one the search starts at 90 days and widens when it finds too little."
+          }
+        },
+        "required": [
+          "question"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Ask about dark web threats",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "search_webz_news",
+      "title": "Search Webz News",
+      "description": "Search news articles only (GET /api/news).\n\nA named site list is a q clause: custom_sites_list:ID. Example: custom_sites_list:SB_c41211dd. The field name is custom_sites_list. The list identifier is preserved exactly as supplied.\n\n\nBoolean query syntax is shared by news, blogs and forums. Unfielded terms match the post title, body and thread title. Spaces mean AND; AND, OR and NOT are uppercase. A leading minus means NOT. Parentheses group terms: (solar OR wind) storage. Quotes match exact phrases: \"climate change\". Proximity syntax \"apple watch\"~3 matches within 3 words, with at most 10 proximity operators. Prefix wildcards are supported (crypt*); leading wildcards are stripped. The $ suffix disables stemming (gold$) for English, Spanish, Arabic, Russian and French. Unbalanced quotes or parentheses return HTTP 400. Filters are field:value clauses within q. Values are case-insensitive; values with spaces are quoted. Unknown filter values can produce zero hits. Zero hits are a successful empty result, not an API error. Numeric and time filters support > and <, for example domain_rank:<1000 and published:>UNIX_MILLISECONDS. A language filter selects a language analyzer. Supported lowercase language names: afrikaans, albanian, amharic, arabic, armenian, azerbaijani, basque, belarusian, bengali, bulgarian, burmese, catalan, cherokee, chinese, chineset, croatian, czech, danish, dhivehi, dutch, english, estonian, finnish, french, galician, georgian, german, greek, gujarati, hebrew, hindi, hungarian, icelandic, indonesian, inuktitut, irish, italian, japanese, kannada, khmer, korean, kurdish, laothian, latvian, lithuanian, macedonian, malay, malayalam, maltese, norwegian, oriya, persian, polish, portuguese, punjabi, romanian, russian, serbian, sinhalese, slovak, slovenian, spanish, swahili, swedish, syriac, tagalog, tamil, telugu, thai, tibetan, turkish, ukrainian, urdu, vietnamese, welsh, yiddish.\n\nSource filters inside q: site:cnn.com (domain), site_full:forums.example.com (exact host), site_suffix:co.uk, site_section:business, site_title:\"morning post\", section_title:sports, country:US (ISO-2; GB represents the United Kingdom), domain_rank:<1000 (1-1000000, lower is more popular), and site_category:tech (snake_case). Examples of site categories include tech, financial_news, world_soccer, travel, politics, health, music and real_estate. custom_sites_list:hot_sites matches the named site list using its supplied identifier.\n\nContent filters, inside q: title:bitcoin, text:\"supply chain\", author:\"jane doe\", published:>UNIX_MS, crawled:>UNIX_MS, external_links:github.com.\n\nNews-only filters, inside q:\n- sentiment:positive or sentiment:negative or sentiment:neutral\n- category: one of: Arts, Culture and Entertainment; Crime, Law and Justice; Disaster and Accident; Economy, Business and Finance; Education; Environment; Health; Human Interest; Labor; Lifestyle and Leisure; Politics; Religion and Belief; Science and Technology; Social Issue; Sport; War, Conflict and Unrest; Weather. Quote multi-word values, for example category:\"Human Interest\".\n- topic:\"climate change\". Topics are finer than category. Examples: election, economy, climate change,\ncyber crime, cancer, tennis, terrorism, cinema. Quote values with spaces.\nTopic tags are strongest in English, Spanish, French, Italian, Catalan, Portuguese, Chinese,\nTraditional Chinese, Arabic, German, Russian, and Hindi.\n- person:\"elon musk\", organization:nvidia, location:paris. Also person.positive, person.negative,\nperson.neutral, and the same three suffixes for organization and location.\n- ticker:AAPL, exchange:NASDAQ (also NYSE, LON). Entities are extracted for English, German, Spanish, and Italian.\n- performance_score:>8 (0 to 10, thread engagement)\n- trust.bias:left or center or right\n- trust.category:trusted_news or fake_news or satirical_news\n- trust.source.type:newsroom or gov_news or local_news. A missing plan feature returns 403.\nThe trust.source.type:local_news filter matches local-news sources.\n- trust.top_news:top_news or trust.top_news:top_news_us (also top_news_gb and other top_news_COUNTRY values)\n- licensing_agency:NLA or NCA or CFC\n- breaking:true, has_canonical:true, ai_allow:true, syndication.syndicated:false\n\nExamples:\n- \"data breach\"~5 ransomware language:english country:US\n- organization:\"nvidia\" language:english sentiment:negative\n- site:cnn.com category:Politics domain_rank:<1000\n- trust.source.type:local_news language:english \"school board\"\n\nSeparate tool arguments: size is 1-100, default 10; the API default is 100. Responses report total_results (match count) and more_results_available (unread matches). sort defaults to crawled; order defaults to asc for crawled, updated and domain_rank, and desc otherwise. crawled supports full-result pagination. days defaults to the last 3 days. ts is a Unix millisecond timestamp that overrides days and also serves as a pagination cursor. News history beyond 31 days requires allow_news_history=true and extra credits. highlight=true marks matched words in excerpts. include_syndicated=true includes syndicated copies (default false). webz_reporter=true includes Webz Reporter posts (default false); this is a separate argument, not a q filter. warning defaults to true. Subsequent pages use the returned ts, ni, ns and from_offset; ni and ns are opaque values. from_offset applies to non-crawled sorts.\n\nThe server rate limit is 3 requests per second per token and endpoint. total_results=0 with an empty posts array is a successful search with no matching content.\n\nReference documentation:\nFilters: https://docs.webz.io/docs/webz/news-api-filters\nQuery syntax: https://docs.webz.io/docs/webz/news-blogs-forums-query-syntax\nParameters: https://docs.webz.io/docs/webz/news-blogs-forums-parameters\nProduct: https://docs.webz.io/docs/webz/news\n",
+      "inputSchema": {
+        "properties": {
+          "q": {
+            "description": "Boolean query with field:value filters. A space means AND; AND, OR and NOT are uppercase. A leading minus also means NOT (tesla -car). Quoted phrases and filter values may contain spaces, for example author:\"jane doe\". Examples: language:english site:cnn.com country:US. Language values are lowercase full names (hebrew); country values are ISO-2 (GB). Numeric comparisons use > or <, for example domain_rank:<1000. size, sort and days are separate tool arguments.",
+            "title": "Q",
+            "type": "string"
+          },
+          "size": {
+            "default": 10,
+            "description": "Posts per page, 1-100; the tool default is 10 and the underlying API default is 100. total_results is the total match count. Returned cursors identify subsequent pages.",
+            "title": "Size",
+            "type": "integer"
+          },
+          "sort": {
+            "default": "crawled",
+            "description": "Sort field. Default crawled supports pagination through the full result set and history. crawled, updated and domain_rank default to asc; other fields default to desc. Other values: relevancy, published, thread.published, performance_score, replies_count, participants_count, ord_in_thread, rating, social.facebook.likes, social.facebook.shares, social.facebook.comments, social.gplus.shares, social.pinterest.shares, social.linkedin.shares, social.stumbledupon.shares and social.vk.shares. Engagement and social sorts apply to news.",
+            "title": "Sort",
+            "type": "string"
+          },
+          "order": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "asc or desc. When omitted, the API defaults to asc for crawled, updated and domain_rank, and desc for other sorts.",
+            "title": "Order"
+          },
+          "days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Lookback in days. The API default is 3; 7 is one week and 31 is the standard history limit. Ignored when ts is provided. Earlier news history requires allow_news_history=true and extra credits.",
+            "title": "Days"
+          },
+          "ts": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Window start or returned pagination timestamp in Unix milliseconds. Overrides days. Pagination uses the value returned in the preceding response.",
+            "title": "Ts"
+          },
+          "allow_news_history": {
+            "default": false,
+            "description": "Enables news history beyond 31 days with additional credit costs. News only.",
+            "title": "Allow News History",
+            "type": "boolean"
+          },
+          "highlight": {
+            "default": false,
+            "description": "When true, excerpts highlight the matched terms.",
+            "title": "Highlight",
+            "type": "boolean"
+          },
+          "include_syndicated": {
+            "default": false,
+            "description": "When true, include syndicated copies. Default false.",
+            "title": "Include Syndicated",
+            "type": "boolean"
+          },
+          "webz_reporter": {
+            "default": false,
+            "description": "When true, include Webz Reporter posts. Default false. This is its own argument. webz_reporter:true inside q does not include those posts.",
+            "title": "Webz Reporter",
+            "type": "boolean"
+          },
+          "warning": {
+            "default": true,
+            "description": "When true (default), the API returns query warnings without failing the search.",
+            "title": "Warning",
+            "type": "boolean"
+          },
+          "from_offset": {
+            "default": 0,
+            "description": "Returned pagination offset for non-crawled sorts.",
+            "title": "From Offset",
+            "type": "integer"
+          },
+          "ni": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Opaque next-page cursor returned by the preceding response.",
+            "title": "Ni"
+          },
+          "ns": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Opaque next-page cursor returned by the preceding response.",
+            "title": "Ns"
+          }
+        },
+        "required": [
+          "q"
+        ],
+        "title": "search_webz_newsArguments",
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Search Webz News",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "search_webz_blogs",
+      "title": "Search Webz Blogs",
+      "description": "Search blog posts only (GET /api/blogs).\n\nA named site list is a q clause: custom_sites_list:ID. Example: custom_sites_list:SB_c41211dd. The field name is custom_sites_list. The list identifier is preserved exactly as supplied.\n\n\nBlogs do not have news category, topic, sentiment, or trust filters. They do have people, organizations, and locations.\n\nBoolean query syntax is shared by news, blogs and forums. Unfielded terms match the post title, body and thread title. Spaces mean AND; AND, OR and NOT are uppercase. A leading minus means NOT. Parentheses group terms: (solar OR wind) storage. Quotes match exact phrases: \"climate change\". Proximity syntax \"apple watch\"~3 matches within 3 words, with at most 10 proximity operators. Prefix wildcards are supported (crypt*); leading wildcards are stripped. The $ suffix disables stemming (gold$) for English, Spanish, Arabic, Russian and French. Unbalanced quotes or parentheses return HTTP 400. Filters are field:value clauses within q. Values are case-insensitive; values with spaces are quoted. Unknown filter values can produce zero hits. Zero hits are a successful empty result, not an API error. Numeric and time filters support > and <, for example domain_rank:<1000 and published:>UNIX_MILLISECONDS. A language filter selects a language analyzer. Supported lowercase language names: afrikaans, albanian, amharic, arabic, armenian, azerbaijani, basque, belarusian, bengali, bulgarian, burmese, catalan, cherokee, chinese, chineset, croatian, czech, danish, dhivehi, dutch, english, estonian, finnish, french, galician, georgian, german, greek, gujarati, hebrew, hindi, hungarian, icelandic, indonesian, inuktitut, irish, italian, japanese, kannada, khmer, korean, kurdish, laothian, latvian, lithuanian, macedonian, malay, malayalam, maltese, norwegian, oriya, persian, polish, portuguese, punjabi, romanian, russian, serbian, sinhalese, slovak, slovenian, spanish, swahili, swedish, syriac, tagalog, tamil, telugu, thai, tibetan, turkish, ukrainian, urdu, vietnamese, welsh, yiddish.\n\nSource filters inside q: site:cnn.com (domain), site_full:forums.example.com (exact host), site_suffix:co.uk, site_section:business, site_title:\"morning post\", section_title:sports, country:US (ISO-2; GB represents the United Kingdom), domain_rank:<1000 (1-1000000, lower is more popular), and site_category:tech (snake_case). Examples of site categories include tech, financial_news, world_soccer, travel, politics, health, music and real_estate. custom_sites_list:hot_sites matches the named site list using its supplied identifier.\n\nContent filters, inside q: title:bitcoin, text:\"supply chain\", author:\"jane doe\", published:>UNIX_MS, crawled:>UNIX_MS, external_links:github.com.\n\nBlog entity filters, inside q:\n- person:\"elon musk\", organization:nvidia, location:paris\n- person.positive, person.negative, person.neutral, and the same three suffixes for organization and location\n- ticker:AAPL, exchange:NASDAQ (also NYSE, LON)\nEntities are extracted for English, German, Spanish, and Italian.\ncategory:, sentiment: and trust.* are unsupported on blogs and produce zero hits.\n\nExamples:\n- site:medium.com \"supply chain\" language:english\n- author:\"jane doe\" title:bitcoin language:english\n- organization:nvidia language:english\n\nSeparate tool arguments: size is 1-100, default 10; the API default is 100. Responses report total_results (match count) and more_results_available (unread matches). sort defaults to crawled; order defaults to asc for crawled, updated and domain_rank, and desc otherwise. crawled supports full-result pagination. days defaults to the last 3 days. ts is a Unix millisecond timestamp that overrides days and also serves as a pagination cursor. News history beyond 31 days requires allow_news_history=true and extra credits. highlight=true marks matched words in excerpts. include_syndicated=true includes syndicated copies (default false). webz_reporter=true includes Webz Reporter posts (default false); this is a separate argument, not a q filter. warning defaults to true. Subsequent pages use the returned ts, ni, ns and from_offset; ni and ns are opaque values. from_offset applies to non-crawled sorts.\n\nThe server rate limit is 3 requests per second per token and endpoint. total_results=0 with an empty posts array is a successful search with no matching content.\n\nReference documentation:\nFilters: https://docs.webz.io/docs/webz/blogs-api-filters\nQuery syntax: https://docs.webz.io/docs/webz/news-blogs-forums-query-syntax\nParameters: https://docs.webz.io/docs/webz/news-blogs-forums-parameters\nProduct: https://docs.webz.io/docs/webz/blogs\n",
+      "inputSchema": {
+        "properties": {
+          "q": {
+            "description": "Boolean query with field:value filters. A space means AND; AND, OR and NOT are uppercase. A leading minus also means NOT (tesla -car). Quoted phrases and filter values may contain spaces, for example author:\"jane doe\". Examples: language:english site:cnn.com country:US. Language values are lowercase full names (hebrew); country values are ISO-2 (GB). Numeric comparisons use > or <, for example domain_rank:<1000. size, sort and days are separate tool arguments.",
+            "title": "Q",
+            "type": "string"
+          },
+          "size": {
+            "default": 10,
+            "description": "Posts per page, 1-100; the tool default is 10 and the underlying API default is 100. total_results is the total match count. Returned cursors identify subsequent pages.",
+            "title": "Size",
+            "type": "integer"
+          },
+          "sort": {
+            "default": "crawled",
+            "description": "Sort field. Default crawled supports pagination through the full result set and history. crawled, updated and domain_rank default to asc; other fields default to desc. Other values: relevancy, published, thread.published, performance_score, replies_count, participants_count, ord_in_thread, rating, social.facebook.likes, social.facebook.shares, social.facebook.comments, social.gplus.shares, social.pinterest.shares, social.linkedin.shares, social.stumbledupon.shares and social.vk.shares. Engagement and social sorts apply to news.",
+            "title": "Sort",
+            "type": "string"
+          },
+          "order": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "asc or desc. When omitted, the API defaults to asc for crawled, updated and domain_rank, and desc for other sorts.",
+            "title": "Order"
+          },
+          "days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Lookback in days. The API default is 3; 7 is one week and 31 is the standard history limit. Ignored when ts is provided. Earlier news history requires allow_news_history=true and extra credits.",
+            "title": "Days"
+          },
+          "ts": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Window start or returned pagination timestamp in Unix milliseconds. Overrides days. Pagination uses the value returned in the preceding response.",
+            "title": "Ts"
+          },
+          "allow_news_history": {
+            "default": false,
+            "description": "Enables news history beyond 31 days with additional credit costs. News only.",
+            "title": "Allow News History",
+            "type": "boolean"
+          },
+          "highlight": {
+            "default": false,
+            "description": "When true, excerpts highlight the matched terms.",
+            "title": "Highlight",
+            "type": "boolean"
+          },
+          "include_syndicated": {
+            "default": false,
+            "description": "When true, include syndicated copies. Default false.",
+            "title": "Include Syndicated",
+            "type": "boolean"
+          },
+          "webz_reporter": {
+            "default": false,
+            "description": "When true, include Webz Reporter posts. Default false. This is its own argument. webz_reporter:true inside q does not include those posts.",
+            "title": "Webz Reporter",
+            "type": "boolean"
+          },
+          "warning": {
+            "default": true,
+            "description": "When true (default), the API returns query warnings without failing the search.",
+            "title": "Warning",
+            "type": "boolean"
+          },
+          "from_offset": {
+            "default": 0,
+            "description": "Returned pagination offset for non-crawled sorts.",
+            "title": "From Offset",
+            "type": "integer"
+          },
+          "ni": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Opaque next-page cursor returned by the preceding response.",
+            "title": "Ni"
+          },
+          "ns": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Opaque next-page cursor returned by the preceding response.",
+            "title": "Ns"
+          }
+        },
+        "required": [
+          "q"
+        ],
+        "title": "search_webz_blogsArguments",
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Search Webz Blogs",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "search_webz_discussions",
+      "title": "Search Webz Discussions",
+      "description": "Search forum posts and replies only (GET /api/forums, site type discussions).\n\nA named site list is a q clause: custom_sites_list:ID. Example: custom_sites_list:SB_c41211dd. The field name is custom_sites_list. The list identifier is preserved exactly as supplied.\n\n\nForums do not have news category, topic, sentiment, trust, or entity filters.\n\nBoolean query syntax is shared by news, blogs and forums. Unfielded terms match the post title, body and thread title. Spaces mean AND; AND, OR and NOT are uppercase. A leading minus means NOT. Parentheses group terms: (solar OR wind) storage. Quotes match exact phrases: \"climate change\". Proximity syntax \"apple watch\"~3 matches within 3 words, with at most 10 proximity operators. Prefix wildcards are supported (crypt*); leading wildcards are stripped. The $ suffix disables stemming (gold$) for English, Spanish, Arabic, Russian and French. Unbalanced quotes or parentheses return HTTP 400. Filters are field:value clauses within q. Values are case-insensitive; values with spaces are quoted. Unknown filter values can produce zero hits. Zero hits are a successful empty result, not an API error. Numeric and time filters support > and <, for example domain_rank:<1000 and published:>UNIX_MILLISECONDS. A language filter selects a language analyzer. Supported lowercase language names: afrikaans, albanian, amharic, arabic, armenian, azerbaijani, basque, belarusian, bengali, bulgarian, burmese, catalan, cherokee, chinese, chineset, croatian, czech, danish, dhivehi, dutch, english, estonian, finnish, french, galician, georgian, german, greek, gujarati, hebrew, hindi, hungarian, icelandic, indonesian, inuktitut, irish, italian, japanese, kannada, khmer, korean, kurdish, laothian, latvian, lithuanian, macedonian, malay, malayalam, maltese, norwegian, oriya, persian, polish, portuguese, punjabi, romanian, russian, serbian, sinhalese, slovak, slovenian, spanish, swahili, swedish, syriac, tagalog, tamil, telugu, thai, tibetan, turkish, ukrainian, urdu, vietnamese, welsh, yiddish.\n\nSource filters inside q: site:cnn.com (domain), site_full:forums.example.com (exact host), site_suffix:co.uk, site_section:business, site_title:\"morning post\", section_title:sports, country:US (ISO-2; GB represents the United Kingdom), domain_rank:<1000 (1-1000000, lower is more popular), and site_category:tech (snake_case). Examples of site categories include tech, financial_news, world_soccer, travel, politics, health, music and real_estate. custom_sites_list:hot_sites matches the named site list using its supplied identifier.\n\nContent filters, inside q: title:bitcoin, text:\"supply chain\", author:\"jane doe\", published:>UNIX_MS, crawled:>UNIX_MS, external_links:github.com.\n\nThread filters, inside q:\n- is_first:true returns only the opening post. is_first:false returns only replies.\n- replies_count:>10 is the number of replies on the thread.\n- participants_count:>5 is the number of distinct people on the thread.\n- rating:>4 is a 0 to 5 score on review-style posts.\n\nExamples:\n- site:reddit.com language:english is_first:true\n- replies_count:>20 \"electric vehicle\" language:english\n- site:reddit.com is_first:false language:english \"electric vehicle\"\n\nSeparate tool arguments: size is 1-100, default 10; the API default is 100. Responses report total_results (match count) and more_results_available (unread matches). sort defaults to crawled; order defaults to asc for crawled, updated and domain_rank, and desc otherwise. crawled supports full-result pagination. days defaults to the last 3 days. ts is a Unix millisecond timestamp that overrides days and also serves as a pagination cursor. News history beyond 31 days requires allow_news_history=true and extra credits. highlight=true marks matched words in excerpts. include_syndicated=true includes syndicated copies (default false). webz_reporter=true includes Webz Reporter posts (default false); this is a separate argument, not a q filter. warning defaults to true. Subsequent pages use the returned ts, ni, ns and from_offset; ni and ns are opaque values. from_offset applies to non-crawled sorts.\n\nThe server rate limit is 3 requests per second per token and endpoint. total_results=0 with an empty posts array is a successful search with no matching content.\n\nReference documentation:\nFilters: https://docs.webz.io/docs/webz/forums-api-filters\nQuery syntax: https://docs.webz.io/docs/webz/news-blogs-forums-query-syntax\nParameters: https://docs.webz.io/docs/webz/news-blogs-forums-parameters\nProduct: https://docs.webz.io/docs/webz/forums\n",
+      "inputSchema": {
+        "properties": {
+          "q": {
+            "description": "Boolean query with field:value filters. A space means AND; AND, OR and NOT are uppercase. A leading minus also means NOT (tesla -car). Quoted phrases and filter values may contain spaces, for example author:\"jane doe\". Examples: language:english site:cnn.com country:US. Language values are lowercase full names (hebrew); country values are ISO-2 (GB). Numeric comparisons use > or <, for example domain_rank:<1000. size, sort and days are separate tool arguments.",
+            "title": "Q",
+            "type": "string"
+          },
+          "size": {
+            "default": 10,
+            "description": "Posts per page, 1-100; the tool default is 10 and the underlying API default is 100. total_results is the total match count. Returned cursors identify subsequent pages.",
+            "title": "Size",
+            "type": "integer"
+          },
+          "sort": {
+            "default": "crawled",
+            "description": "Sort field. Default crawled supports pagination through the full result set and history. crawled, updated and domain_rank default to asc; other fields default to desc. Other values: relevancy, published, thread.published, performance_score, replies_count, participants_count, ord_in_thread, rating, social.facebook.likes, social.facebook.shares, social.facebook.comments, social.gplus.shares, social.pinterest.shares, social.linkedin.shares, social.stumbledupon.shares and social.vk.shares. Engagement and social sorts apply to news.",
+            "title": "Sort",
+            "type": "string"
+          },
+          "order": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "asc or desc. When omitted, the API defaults to asc for crawled, updated and domain_rank, and desc for other sorts.",
+            "title": "Order"
+          },
+          "days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Lookback in days. The API default is 3; 7 is one week and 31 is the standard history limit. Ignored when ts is provided. Earlier news history requires allow_news_history=true and extra credits.",
+            "title": "Days"
+          },
+          "ts": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Window start or returned pagination timestamp in Unix milliseconds. Overrides days. Pagination uses the value returned in the preceding response.",
+            "title": "Ts"
+          },
+          "allow_news_history": {
+            "default": false,
+            "description": "Enables news history beyond 31 days with additional credit costs. News only.",
+            "title": "Allow News History",
+            "type": "boolean"
+          },
+          "highlight": {
+            "default": false,
+            "description": "When true, excerpts highlight the matched terms.",
+            "title": "Highlight",
+            "type": "boolean"
+          },
+          "include_syndicated": {
+            "default": false,
+            "description": "When true, include syndicated copies. Default false.",
+            "title": "Include Syndicated",
+            "type": "boolean"
+          },
+          "webz_reporter": {
+            "default": false,
+            "description": "When true, include Webz Reporter posts. Default false. This is its own argument. webz_reporter:true inside q does not include those posts.",
+            "title": "Webz Reporter",
+            "type": "boolean"
+          },
+          "warning": {
+            "default": true,
+            "description": "When true (default), the API returns query warnings without failing the search.",
+            "title": "Warning",
+            "type": "boolean"
+          },
+          "from_offset": {
+            "default": 0,
+            "description": "Returned pagination offset for non-crawled sorts.",
+            "title": "From Offset",
+            "type": "integer"
+          },
+          "ni": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Opaque next-page cursor returned by the preceding response.",
+            "title": "Ni"
+          },
+          "ns": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Opaque next-page cursor returned by the preceding response.",
+            "title": "Ns"
+          }
+        },
+        "required": [
+          "q"
+        ],
+        "title": "search_webz_discussionsArguments",
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Search Webz Discussions",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "aggregate_webz_news",
+      "title": "Aggregate Webz News",
+      "description": "Count news mentions instead of returning posts (GET /seg_api/news).\n\nAggregates people and companies mentioned in news around a topic.\nExample: people and companies mentioned around trump in the past week.\n\nThis is news only. Person and company counts are not meaningful on blogs or forums.\nIt returns buckets with counts, not articles. Each underlying field request costs 1 credit.\nA response has at most 10 buckets. Returned from_offset values paginate through up to 100 buckets.\n\nq is the same boolean language as search. A space means AND. days is the crawl lookback.\nNamed site lists are q clauses, for example custom_sites_list:hot_sites.\nDefault 7 is the past week. The maximum is 31.\nOlder windows are reset to 3 days by the API; the supported maximum is 31 days.\n\nfield is the bucket. persons is people. organizations is companies. Default is both, as two requests.\nAny other segmentation field is allowed: thread.site, thread.site_suffix, thread.site_full, thread.site_section, thread.site_type, thread.country, thread.url, author, language, site_category, published, locations, persons, person.positive, person.negative, person.neutral, organizations, organization.positive, organization.negative, organization.neutral, trading_symbol.ticker, trading_symbol.exchange, thread.licensing_agency, sentiment, category, topic, rating, trust.bias, trust.category, trust.source.type.\ntopic, sentiment, and the entity fields count meaningfully on news only.\n\nSeparate segmentation arguments: include_syndicated=true includes syndicated copies (default false). webz_reporter=true includes Webz Reporter posts (default false); this is a separate argument, not a q filter. from_offset paginates beyond the first 10 buckets.\n\nExamples:\n- q=trump days=7\n- q=trump field=organizations days=7\n- q=\"climate change\" field=persons language:english days=7\n\nReference documentation:\nSegmentation: https://docs.webz.io/docs/webz/news-blogs-forums-segmentation\n",
+      "inputSchema": {
+        "properties": {
+          "q": {
+            "description": "Boolean query with field:value filters. A space means AND; AND, OR and NOT are uppercase. A leading minus also means NOT (tesla -car). Quoted phrases and filter values may contain spaces, for example author:\"jane doe\". Examples: language:english site:cnn.com country:US. Language values are lowercase full names (hebrew); country values are ISO-2 (GB). Numeric comparisons use > or <, for example domain_rank:<1000. size, sort and days are separate tool arguments.",
+            "title": "Q",
+            "type": "string"
+          },
+          "field": {
+            "default": "persons,organizations",
+            "description": "Buckets to count. persons is people, organizations is companies. Default persons,organizations runs both. Comma separated.",
+            "title": "Field",
+            "type": "string"
+          },
+          "days": {
+            "default": 7,
+            "description": "Lookback in days. Default 7 is the past week. Maximum 31.",
+            "title": "Days",
+            "type": "integer"
+          },
+          "from_offset": {
+            "default": 0,
+            "description": "Returned pagination offset for non-crawled sorts.",
+            "title": "From Offset",
+            "type": "integer"
+          },
+          "include_syndicated": {
+            "default": false,
+            "description": "When true, include syndicated copies. Default false.",
+            "title": "Include Syndicated",
+            "type": "boolean"
+          },
+          "webz_reporter": {
+            "default": false,
+            "description": "When true, include Webz Reporter posts. Default false. This is its own argument. webz_reporter:true inside q does not include those posts.",
+            "title": "Webz Reporter",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "q"
+        ],
+        "title": "aggregate_webz_newsArguments",
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Aggregate Webz News",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "aggregate_webz_blogs",
+      "title": "Aggregate Webz Blogs",
+      "description": "Count blog posts instead of returning them (GET /seg_api/blogs).\n\nAggregates blog posts by blog, author, company and other supported fields.\nExample: which blogs wrote the most about bitcoin this week.\n\nThis is blogs only. It returns buckets with counts, not posts. Each underlying field request costs 1 credit.\nA response has at most 10 buckets. Returned from_offset values paginate through up to 100 buckets.\n\nq is the same boolean language as search. A space means AND. days is the crawl lookback.\nNamed site lists are q clauses, for example custom_sites_list:hot_sites.\nDefault 7 is the past week. The maximum is 31.\n\nfield is the bucket. Default is thread.site,organizations, as two requests.\nAllowed fields: thread.site, thread.site_suffix, thread.site_full, thread.site_section, thread.site_type, thread.country, thread.url, author, language, site_category, published, locations, persons, person.positive, person.negative, person.neutral, organizations, organization.positive, organization.negative, organization.neutral, trading_symbol.ticker, trading_symbol.exchange.\ntopic, sentiment, category, rating, and trust.* exist on news only and are rejected here.\n\nSeparate segmentation arguments: include_syndicated=true includes syndicated copies (default false). webz_reporter=true includes Webz Reporter posts (default false); this is a separate argument, not a q filter. from_offset paginates beyond the first 10 buckets.\n\nExamples:\n- q=bitcoin days=7\n- q=bitcoin field=author language:english days=7\n- q=\"supply chain\" field=persons,organizations days=7\n\nReference documentation:\nSegmentation: https://docs.webz.io/docs/webz/news-blogs-forums-segmentation\n",
+      "inputSchema": {
+        "properties": {
+          "q": {
+            "description": "Boolean query with field:value filters. A space means AND; AND, OR and NOT are uppercase. A leading minus also means NOT (tesla -car). Quoted phrases and filter values may contain spaces, for example author:\"jane doe\". Examples: language:english site:cnn.com country:US. Language values are lowercase full names (hebrew); country values are ISO-2 (GB). Numeric comparisons use > or <, for example domain_rank:<1000. size, sort and days are separate tool arguments.",
+            "title": "Q",
+            "type": "string"
+          },
+          "field": {
+            "default": "thread.site,organizations",
+            "description": "Buckets to count. thread.site is the blog, organizations is companies, author is the writer. Default thread.site,organizations runs both. Comma separated.",
+            "title": "Field",
+            "type": "string"
+          },
+          "days": {
+            "default": 7,
+            "description": "Lookback in days. Default 7 is the past week. Maximum 31.",
+            "title": "Days",
+            "type": "integer"
+          },
+          "from_offset": {
+            "default": 0,
+            "description": "Returned pagination offset for non-crawled sorts.",
+            "title": "From Offset",
+            "type": "integer"
+          },
+          "include_syndicated": {
+            "default": false,
+            "description": "When true, include syndicated copies. Default false.",
+            "title": "Include Syndicated",
+            "type": "boolean"
+          },
+          "webz_reporter": {
+            "default": false,
+            "description": "When true, include Webz Reporter posts. Default false. This is its own argument. webz_reporter:true inside q does not include those posts.",
+            "title": "Webz Reporter",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "q"
+        ],
+        "title": "aggregate_webz_blogsArguments",
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Aggregate Webz Blogs",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "aggregate_webz_forums",
+      "title": "Aggregate Webz Forums",
+      "description": "Count forum posts instead of returning them (GET /seg_api/forums).\n\nAggregates forum posts by forum, board, author and other supported fields.\nExample: which forums and boards talk about bitcoin this week.\n\nThis is forums and discussions only. It returns buckets with counts, not posts.\nEach underlying field request costs 1 credit.\nA response has at most 10 buckets. Returned from_offset values paginate through up to 100 buckets.\n\nq is the same boolean language as search. A space means AND. days is the crawl lookback.\nNamed site lists are q clauses, for example custom_sites_list:hot_sites.\nDefault 7 is the past week. The maximum is 31.\n\nfield is the bucket. Default is thread.site,thread.site_section, as two requests.\nAllowed fields: thread.site, thread.site_suffix, thread.site_full, thread.site_section, thread.site_type, thread.country, thread.url, author, language, site_category, published, rating.\nForums have no person, company, location, or ticker extraction, so those fields are rejected here.\ntopic, sentiment, category, and trust.* exist on news only.\n\nSeparate segmentation arguments: include_syndicated=true includes syndicated copies (default false). webz_reporter=true includes Webz Reporter posts (default false); this is a separate argument, not a q filter. from_offset paginates beyond the first 10 buckets.\n\nExamples:\n- q=bitcoin days=7\n- q=bitcoin field=author days=7\n- q=\"product recall\" field=thread.country language:english days=7\n\nReference documentation:\nSegmentation: https://docs.webz.io/docs/webz/news-blogs-forums-segmentation\n",
+      "inputSchema": {
+        "properties": {
+          "q": {
+            "description": "Boolean query with field:value filters. A space means AND; AND, OR and NOT are uppercase. A leading minus also means NOT (tesla -car). Quoted phrases and filter values may contain spaces, for example author:\"jane doe\". Examples: language:english site:cnn.com country:US. Language values are lowercase full names (hebrew); country values are ISO-2 (GB). Numeric comparisons use > or <, for example domain_rank:<1000. size, sort and days are separate tool arguments.",
+            "title": "Q",
+            "type": "string"
+          },
+          "field": {
+            "default": "thread.site,thread.site_section",
+            "description": "Buckets to count. thread.site is the forum, thread.site_section is the board. Default thread.site,thread.site_section runs both. Comma separated.",
+            "title": "Field",
+            "type": "string"
+          },
+          "days": {
+            "default": 7,
+            "description": "Lookback in days. Default 7 is the past week. Maximum 31.",
+            "title": "Days",
+            "type": "integer"
+          },
+          "from_offset": {
+            "default": 0,
+            "description": "Returned pagination offset for non-crawled sorts.",
+            "title": "From Offset",
+            "type": "integer"
+          },
+          "include_syndicated": {
+            "default": false,
+            "description": "When true, include syndicated copies. Default false.",
+            "title": "Include Syndicated",
+            "type": "boolean"
+          },
+          "webz_reporter": {
+            "default": false,
+            "description": "When true, include Webz Reporter posts. Default false. This is its own argument. webz_reporter:true inside q does not include those posts.",
+            "title": "Webz Reporter",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "q"
+        ],
+        "title": "aggregate_webz_forumsArguments",
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Aggregate Webz Forums",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "answer_webz_news",
+      "title": "Answer from Webz News",
+      "description": "Webz.io news answers. One free-text question, one written answer with citations from news. Pass the question as query. Do not turn it into a boolean q string and do not add filters. query is required, at most 750 characters and 100 words. detailed=false (default) is the short answer. detailed=true is the long answer. [1] is the first citation. The token needs news access. Wait at least 0.4 seconds between calls. Do not call this tool in parallel.",
+      "inputSchema": {
+        "properties": {
+          "query": {
+            "description": "The question in the user's own words. Required. At most 750 characters and 100 words. Do not rewrite it into a boolean search.",
+            "title": "Query",
+            "type": "string"
+          },
+          "detailed": {
+            "default": false,
+            "description": "false (default) returns the short answer. true returns the long, detailed answer.",
+            "title": "Detailed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "title": "answer_webz_newsArguments",
+        "type": "object"
+      },
+      "annotations": {
+        "title": "Answer from Webz News",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "news_search_by_webz",
+      "title": "News Search by Webz",
+      "description": "Semantic news search (POST /api/news/context).\nUse it for any news or current-events question.\n\nquery is natural language, not boolean syntax and not field:value filters. At most 750 characters\nand 100 words. Filters are separate arguments. Skip filters the user did not imply.\n\n- k: articles to return, 1-100. Default 10.\n- days: lookback in days, 1-37. Omit for the last 7 days.\nallow_all_dates=true searches the full indexed window instead.\n- sort_by: best_score, similarity, date_desc, date_asc. Default best_score.\n- score_gte: minimum match score, 0-10. Default 4; 0 disables it.\nscore_lte is an optional maximum. score_gte cannot be greater than score_lte.\n- min_similarity: 0.4-1.0. trust_gte: 0.0-1.0.\n- language: lowercase full names, for example english, hebrew, french.\n- country: ISO-2 uppercase codes, for example US, IL, GB.\n- sentiment: positive, negative, or neutral.\n- category: one IPTC category per search, only when the user asks for one: Arts, Culture and Entertainment; Crime, Law and Justice; Disaster and Accident; Economy, Business and Finance; Education; Environment; Health; Human Interest; Labor; Lifestyle and Leisure; Politics; Religion and Belief; Science and Technology; Social Issue; Sport; War, Conflict and Unrest; Weather.\n- domain: only these source domains, for example cnn.com. exclude_domain: skip these domains.\nNever put the same domain in both lists.\n- topic, person, organization, location: entity and topic names, case-insensitive.\n- ticker: stock symbols, for example AAPL.\n- source_type: local_news, newsroom, gov_news. For local news or local outlets set source_type to\n[\"local_news\"]; do not leave that only in the query text. newsroom is national or general newsrooms. gov_news is\ngovernment sources.\n- political_bias: left, center, or right. trust_category: source trust labels. Both case-insensitive.\n- domain_rank_gte / domain_rank_lte: source rank range, integers.\n- allow_multiple_chunks_per_article: default false returns one excerpt per article.\n\nIf a search with category or sentiment returns 0 results, retry once without those filters.\nEach result has a title, URL, publish date, score, and excerpt. Cite the URLs.\n\nReference documentation: https://docs.webz.io/docs/webz/news-search-api-mcp\n",
+      "inputSchema": {
+        "properties": {
+          "query": {
+            "title": "Query",
+            "type": "string"
+          },
+          "k": {
+            "default": 10,
+            "title": "K",
+            "type": "integer"
+          },
+          "min_similarity": {
+            "default": 0.4,
+            "title": "Min Similarity",
+            "type": "number"
+          },
+          "trust_gte": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Trust Gte"
+          },
+          "days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Days"
+          },
+          "allow_all_dates": {
+            "default": false,
+            "title": "Allow All Dates",
+            "type": "boolean"
+          },
+          "sort_by": {
+            "default": "best_score",
+            "title": "Sort By",
+            "type": "string"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Language"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Country"
+          },
+          "sentiment": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Sentiment"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Category"
+          },
+          "domain": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Domain"
+          },
+          "exclude_domain": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Exclude Domain"
+          },
+          "topic": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Topic"
+          },
+          "person": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Person"
+          },
+          "organization": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Organization"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Location"
+          },
+          "ticker": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Ticker"
+          },
+          "source_type": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Source Type"
+          },
+          "political_bias": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Political Bias"
+          },
+          "trust_category": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Trust Category"
+          },
+          "domain_rank_gte": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Domain Rank Gte"
+          },
+          "domain_rank_lte": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Domain Rank Lte"
+          },
+          "allow_multiple_chunks_per_article": {
+            "default": false,
+            "title": "Allow Multiple Chunks Per Article",
+            "type": "boolean"
+          },
+          "score_gte": {
+            "default": 4.0,
+            "title": "Score Gte",
+            "type": "number"
+          },
+          "score_lte": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Score Lte"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "title": "news_search_by_webzArguments",
+        "type": "object"
+      },
+      "annotations": {
+        "title": "News Search by Webz",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    }
+  ],
   "version": "1.0.0"
 }
