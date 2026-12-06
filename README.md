@@ -1,5 +1,7 @@
 # Webz.io plugin
 
+[![M8ven Score](https://m8ven.ai/badge/mcp/webhose-webz-mcp-plugin-w26g79?v=7576d71261039c8d40d47b9d84ef8443)](https://m8ven.ai/mcp/webhose-webz-mcp-plugin-w26g79?s=readme)
+
 Connects ChatGPT, Codex, Cursor and other MCP clients to Webz.io through one MCP server, `https://mcp.webz.io/mcp`:
 
 - **Dark Web**: check whether accounts, session cookies and API keys or tokens of a domain your Webz.io account is
