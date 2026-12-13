@@ -7,8 +7,8 @@
     "url": "https://github.com/Webhose/webz-mcp-plugin",
     "source": "github"
   },
-  "version": "1.0.1",
-  "websiteUrl": "https://docs.webz.io/docs/webz/news",
+  "version": "1.0.2",
+  "websiteUrl": "https://mcp.webz.io",
   "remotes": [
     {
       "type": "streamable-http",
