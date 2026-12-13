@@ -8,11 +8,37 @@
   "plugins": [
     {
       "name": "webz-io",
-      "description": "Webz.io Dark Web exposure monitoring and threat intelligence answers, and Open Web search of news, blogs and forums, with your Webz.io account.",
+      "description": "Webz.io MCP brings Webz.io’s open-web and dark-web APIs into AI assistants and agents. Search current news with the News API or use semantic News Search for natural-language queries. Get cited answers with News Answers, search Blogs, Forums and Reviews, or use segmentation tools to count and compare coverage by source, author, person, company, topic and sentiment.\n\nFor cybersecurity, use Dark Web search and Dark Web Answers for threat intelligence; check verified domains for breach and infostealer exposure; find stolen session cookies; and monitor exposed API keys, access tokens and other non-human identities (NHI). The full toolset includes the News, News Search, News Answers, Blogs, Forums, Reviews, Dark Web, Dark Web Answers, Data Breach Monitoring, MFA Bypass Monitoring, NHI and Domain Exposure APIs.\n\nUse Webz.io MCP for news API search, media monitoring, market and brand research, web intelligence, cybersecurity OSINT, dark web monitoring and credential exposure checks. Connect using an MCP-compatible client and your Webz.io API access. Available tools, data coverage, credits and rate limits depend on the products enabled for your account.",
       "category": "security",
       "source": { "type": "local", "path": "." },
       "homepage": "https://mcp.webz.io",
-      "keywords": ["webz.io", "webz mcp"]
+      "keywords": [
+        "Webz.io MCP",
+        "Webz.io API",
+        "News API",
+        "News Search API",
+        "News Answers API",
+        "Open web data API",
+        "Blogs API",
+        "Forums API",
+        "Reviews API",
+        "Media monitoring API",
+        "Web intelligence API",
+        "Firehose API",
+        "Historical web data API",
+        "Dark Web API",
+        "Dark Web Monitoring API",
+        "Dark Web Answers API",
+        "Data Breach Monitoring API",
+        "Infostealer monitoring",
+        "MFA Bypass Monitoring API",
+        "Non-Human Identities API",
+        "Domain Exposure API",
+        "Cyber threat intelligence API",
+        "Compromised credentials API",
+        "Stolen session cookies",
+        "API key exposure"
+      ]
     },
     {
       "name": "webz-io-breaches",
