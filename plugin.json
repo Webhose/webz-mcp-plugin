@@ -10,13 +10,39 @@
   "homepage": "https://mcp.webz.io",
   "repository": "https://github.com/Webhose/webz-mcp-plugin",
   "license": "MIT",
-  "keywords": ["data breaches", "threat intelligence", "infostealer", "news", "web data", "security"],
+  "keywords": [
+    "Webz.io MCP",
+    "Webz.io API",
+    "News API",
+    "News Search API",
+    "News Answers API",
+    "Open web data API",
+    "Blogs API",
+    "Forums API",
+    "Reviews API",
+    "Media monitoring API",
+    "Web intelligence API",
+    "Firehose API",
+    "Historical web data API",
+    "Dark Web API",
+    "Dark Web Monitoring API",
+    "Dark Web Answers API",
+    "Data Breach Monitoring API",
+    "Infostealer monitoring",
+    "MFA Bypass Monitoring API",
+    "Non-Human Identities API",
+    "Domain Exposure API",
+    "Cyber threat intelligence API",
+    "Compromised credentials API",
+    "Stolen session cookies",
+    "API key exposure"
+  ],
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "Webz.io",
-        "shortDescription": "Breach exposure and web data",
-        "longDescription": "Webz.io for security teams and analysts with a Webz.io account.\n\nDark Web: check whether accounts, session cookies and API keys or tokens of a domain your account is authorized to monitor (your organization or the clients you protect) appear in data breaches or infostealer logs, so they can be reset or revoked; look up known breaches by name. Searches cover the last 365 days. Passwords and secrets may be masked, depending on your account. Ask threat intelligence questions (ransomware groups, exploited vulnerabilities, access for sale) and get direct answers with citations from Tor sites, hacking forums, marketplaces and chat platforms, with personal data masked.\n\nOpen Web: search Webz.io's news, blog and forum archives with filters for site, language, country and date, count coverage by site, author, person or company, and get written answers from the news.\n\nYou sign in with your Webz.io API token. All tools are read-only.",
+        "shortDescription": "Open Web & Dark Web APIs",
+        "longDescription": "Webz.io MCP brings Webz.io’s open-web and dark-web APIs into AI assistants and agents. Search current news with the News API or use semantic News Search for natural-language queries. Get cited answers with News Answers, search Blogs, Forums and Reviews, or use segmentation tools to count and compare coverage by source, author, person, company, topic and sentiment.\n\nFor cybersecurity, use Dark Web search and Dark Web Answers for threat intelligence; check verified domains for breach and infostealer exposure; find stolen session cookies; and monitor exposed API keys, access tokens and other non-human identities (NHI). The full toolset includes the News, News Search, News Answers, Blogs, Forums, Reviews, Dark Web, Dark Web Answers, Data Breach Monitoring, MFA Bypass Monitoring, NHI and Domain Exposure APIs.\n\nUse Webz.io MCP for news API search, media monitoring, market and brand research, web intelligence, cybersecurity OSINT, dark web monitoring and credential exposure checks. Connect using an MCP-compatible client and your Webz.io API access. Available tools, data coverage, credits and rate limits depend on the products enabled for your account.",
         "developerName": "Webz.io",
         "category": "Business & Operations",
         "capabilities": ["Search content"],
@@ -25,9 +51,9 @@
         "privacyPolicyURL": "https://webz.io/privacy/",
         "termsOfServiceURL": "https://webz.io/tos/",
         "defaultPrompt": [
-          "Is my company's domain exposed in infostealer logs in the last 30 days?",
-          "What are news sites saying about ransomware attacks this week?",
-          "Find the LinkedIn breach and tell me what data it exposed."
+          "Find news, blogs, forums and reviews about [company or product] in [date range]. Compare the main themes and cite sources.",
+          "What are threat actors saying on dark-web sources about [vulnerability, company or industry]? Cite sources, flag uncertainty.",
+          "For my verified domain [example.com], summarize breach and infostealer exposure, stolen session cookies and exposed API keys."
         ],
         "brandColor": "#1E5BD8",
         "composerIcon": "./assets/logo.png",
@@ -86,7 +112,7 @@
         "commerce_description": "This plugin does not sell products or process payments."
       },
       "publication": {
-        "release_notes": "Initial release: data breach exposure monitoring and news, blog and forum search."
+        "release_notes": "New listing subtitle, description, keywords and suggested prompts."
       }
     }
   }
