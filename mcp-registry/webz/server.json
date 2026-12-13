@@ -2,12 +2,12 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.webz/webz",
   "title": "Webz.io",
-  "description": "Dark Web and Open Web in one connector, with one sign-in.",
+  "description": "Search Webz.io’s news, open-web and dark-web APIs with AI.",
   "repository": {
     "url": "https://github.com/Webhose/webz-mcp-plugin",
     "source": "github"
   },
-  "version": "1.0.0",
+  "version": "1.0.1",
   "websiteUrl": "https://mcp.webz.io",
   "remotes": [
     {
