@@ -18,7 +18,7 @@
     {
       "name": "get_domain_exposure",
       "title": "Domain exposure summary",
-      "description": "Exposure summary for one domain, without records. summary counts the same records search_breaches would\nreturn, up to today: total, infostealer vs data breach, unique accounts, infected devices, first and last\nseen, per month, top login domains and breaches, staff vs customer, and on contract accounts top malware\nfamilies and countries. report, when status is REPORT_READY, adds breakdowns for the 12 full months\nbefore the current one; while GENERATING_REPORT, partialReport covers monthsReady of monthsTotal months.\nAnswer from summary, and add report details when present; if they disagree, go by summary. indexing:\ntrue means the domain was just added and the counts may still grow: say so. Use it first for whether,\nhow much or since when a domain is exposed. Costs 1 search credit; pay-as-you-go accounts pay only the\nper-call fee. For an email or exact dates, use search_breaches. Offer search_breaches only when the user\nwants to see the accounts themselves. Do not offer monitoring or alerts.\n",
+      "description": "Exposure summary for one domain, without records. On first check for an authorized account this call may\nadd the domain to the account's indexed / verified domains and start generating its report: that is a\ndurable account change, not a pure read. summary counts the same records search_breaches would\nreturn, up to today: total, infostealer vs data breach, unique accounts, infected devices, first and last\nseen, per month, top login domains and breaches, staff vs customer, and on contract accounts top malware\nfamilies and countries. report, when status is REPORT_READY, adds breakdowns for the 12 full months\nbefore the current one; while GENERATING_REPORT, partialReport covers monthsReady of monthsTotal months.\nAnswer from summary, and add report details when present; if they disagree, go by summary. indexing:\ntrue means the domain was just added and the counts may still grow: say so. Use it first for whether,\nhow much or since when a domain is exposed. Costs 1 search credit; pay-as-you-go accounts pay only the\nper-call fee. For an email or exact dates, use search_breaches. Offer search_breaches only when the user\nwants to see the accounts themselves. Do not offer monitoring or alerts.\n",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -34,7 +34,7 @@
       },
       "annotations": {
         "title": "Domain exposure summary",
-        "readOnlyHint": true,
+        "readOnlyHint": false,
         "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false
