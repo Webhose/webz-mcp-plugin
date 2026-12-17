@@ -21,7 +21,8 @@ Connects ChatGPT, Codex, Cursor and other MCP clients to Webz.io through one MCP
 
 Breach searches cover the last 365 days, only for domains your account is authorized for.
 
-All tools are read-only. More: [mcp.webz.io](https://mcp.webz.io).
+Tools are read-only except `get_domain_exposure`, which can add a domain to the account's indexed / verified
+domains and start its report on first check. More: [mcp.webz.io](https://mcp.webz.io).
 
 ## One plugin per product
 
